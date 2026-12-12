@@ -1,0 +1,79 @@
+<section class="calculator-container" aria-labelledby="calculator-title">
+  <h2 id="calculator-title">{{ title }}</h2>
+
+  <form class="input-summary" aria-labelledby="details-title" (ngSubmit)="calculateReturns()">
+    <h3 id="details-title">Investment Details</h3>
+
+    <div class="input-group">
+      <label for="monthlyAmount">Monthly SIP Amount ($)</label>
+      <input
+        id="monthlyAmount"
+        name="monthlyAmount"
+        type="number"
+        inputmode="decimal"
+        [(ngModel)]="monthlyAmount"
+        (focus)="onFieldFocus('Monthly Amount')"
+        (blur)="onFieldBlur()"
+      />
+    </div>
+
+    <div class="input-group">
+      <label for="investmentPeriod">Investment Period (years)</label>
+      <input
+        id="investmentPeriod"
+        name="investmentPeriod"
+        type="number"
+        inputmode="decimal"
+        [(ngModel)]="investmentPeriod"
+        (change)="onPeriodComplete($event)"
+        (focus)="onFieldFocus('Investment Period')"
+        (blur)="onFieldBlur()"
+      />
+    </div>
+
+    <div class="input-group">
+      <label for="expectedReturnRate">Expected Annual Return (%)</label>
+      <input
+        id="expectedReturnRate"
+        name="expectedReturnRate"
+        type="number"
+        inputmode="decimal"
+        [(ngModel)]="expectedReturnRate"
+        (focus)="onFieldFocus('Expected Annual Return')"
+        (blur)="onFieldBlur()"
+      />
+    </div>
+
+    <div class="actions">
+      <button type="submit" [disabled]="monthlyAmount <= 0" [title]="buttonTooltip">
+        Calculate Returns
+      </button>
+    </div>
+  </form>
+
+  <section class="results-section" aria-labelledby="results-title">
+    <h3 id="results-title">Calculated Returns</h3>
+
+    <dl class="result-cards" aria-live="polite">
+      <div class="result-card">
+        <dt class="label">Total Investment</dt>
+        <dd class="amount">${{ totalInvestment }}</dd>
+      </div>
+      <div class="result-card">
+        <dt class="label">Estimated Returns</dt>
+        <dd class="amount">${{ estimatedReturns }}</dd>
+      </div>
+      <div class="result-card">
+        <dt class="label">Maturity Amount</dt>
+        <dd class="amount">${{ maturityAmount }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="additional-info" aria-labelledby="info-title">
+    <h3 id="info-title">Additional Information</h3>
+    <p>Total months of investment: <b>{{ investmentPeriod * 12 }}</b></p>
+    <p>Investment duration: <b>{{ investmentPeriod > 5 ? 'Long term' : 'Short term' }}</b></p>
+    <p>Yearly investment amount: <b>${{ calculateYearlyInvestment() }}</b></p>
+  </section>
+</section>

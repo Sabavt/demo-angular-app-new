@@ -1,46 +1,69 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-  imports: [],
+  imports: [FormsModule],
   selector: 'app-sip-calculator',
   styleUrl: './sip-calculator.css',
   templateUrl: './sip-calculator.html',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class SipCalculator {
-  monthlyInvestment: number = 0;
-  investmentPeriod: number = 0;
-  expectedReturnRate: number = 0;
-  totalInvestment: number = this.monthlyInvestment * this.investmentPeriod * 12; 
-  maturityValue: number = 0;
-  estimatedReturns: number = this.maturityValue - this.totalInvestment;
+  title: string = "SIP Returns Calculator";
 
+  //Input parameters
+  monthlyAmount: number = 5000;
+  investmentPeriod: number = 10; //in years
+  expectedReturnRate: number = 12; //percentage
 
-  calculateMaturityValue(): number {
-    const monthlyRate = this.expectedReturnRate / 100 / 12;
-    const totalMonths = this.investmentPeriod * 12;
+  //Calculated results
+  totalInvestment: number = 0;
+  maturityAmount: number = 0;
+  estimatedReturns: number = 0;
 
-    this.maturityValue = this.monthlyInvestment * ((Math.pow(1 + monthlyRate, totalMonths) - 1) / monthlyRate) * (1 + monthlyRate);
-    this.estimatedReturns = this.maturityValue - this.totalInvestment;
-    return this.maturityValue; 
+  //constructor
+  constructor() {
+    this.calculateReturns();
   }
 
-  calculateReturns(): number { 
-    const monthlyRate = this.expectedReturnRate / 100 / 12;
-    const totalMonths = this.investmentPeriod * 12;
 
-    this.maturityValue = this.monthlyInvestment * ((Math.pow(1 + monthlyRate, totalMonths) - 1) / monthlyRate) * (1 + monthlyRate);
-    this.estimatedReturns = this.maturityValue - this.totalInvestment;
-    return this.estimatedReturns; 
+  //Calculate actual SIP returns
+  calculateReturns(): void {
+    //console.log("Calculate button clicked!");
+    this.totalInvestment = this.monthlyAmount * 12 * this.investmentPeriod;
+
+    //Simplified SIP calculation
+    const monthlyRate = this.expectedReturnRate / 12 / 100;
+    const months = this.investmentPeriod * 12;
+
+    //Using compound interest formula for SIP
+    const compoundFactor = Math.pow(1 + monthlyRate, months);
+    this.maturityAmount = Math.round(this.monthlyAmount * ((compoundFactor - 1) / monthlyRate) * (1 + monthlyRate));
+
+    //Calculate returns
+    this.estimatedReturns = this.maturityAmount - this.totalInvestment;
   }
 
-  incrementAmount(amount: number): number{
-    this.monthlyInvestment += Math.max(0, amount);
-    return this.monthlyInvestment;
+  //For property binding examples
+  buttonTooltip: string = "Click to recalculate with current values";
+
+  //Simple calculation method
+  calculateYearlyInvestment(): number {
+    return this.monthlyAmount * 12;
   }
 
-  updateMonthlyInvestment(amount: Event): void {
-    const inputElement = amount.target as HTMLInputElement;
-    this.monthlyInvestment = parseFloat(inputElement.value) || 0;
-    this.calculateMaturityValue();
+  onPeriodComplete(event: Event): void {
+    console.log('Change event fired');
   }
-} 
+
+  //Property for tracking currently editing field
+  currentlyEditing: string = '';
+
+  onFieldFocus(fieldName: string): void {
+    this.currentlyEditing = fieldName;
+  }
+
+  onFieldBlur(): void {
+    this.currentlyEditing = '';
+  }
+}
