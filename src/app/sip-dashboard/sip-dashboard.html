@@ -1,0 +1,70 @@
+<div class="dashboard">
+  <h2>Sales Dashboard</h2>
+
+  <section aria-labelledby="metrics-title">
+    <h3 id="metrics-title">Performance Metrics</h3>
+
+    <dl class="metrics">
+      <div class="metric" [attr.data-status]="salesStatus()">
+        <dt>Current Sales</dt>
+        <dd>{{ sales() | currency: 'USD' : 'symbol' : '1.0-0' }}</dd>
+      </div>
+
+      <div class="metric">
+        <dt>Sales Target</dt>
+        <dd>{{ target() | currency: 'USD' : 'symbol' : '1.0-0' }}</dd>
+      </div>
+
+      <div class="metric" [attr.data-status]="achievementStatus()">
+        <dt>Target Achieved</dt>
+        <dd>{{ achievement() | percent: '1.0-1' }}</dd>
+        <div
+          class="meter"
+          role="progressbar"
+          aria-label="Target achieved"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="achievementPercent()"
+        >
+          <span class="meter-fill" [style.inline-size.%]="progressWidth()"></span>
+        </div>
+      </div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="status-title">
+    <h3 id="status-title">System Status</h3>
+    <p class="status" role="status" [attr.data-state]="isActive() ? 'active' : 'inactive'">
+      System is {{ isActive() ? 'Active' : 'Inactive' }} 
+    </p>
+  </section>
+
+  <section aria-labelledby="employees-title">
+    <h3 id="employees-title">Employee List</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Role</th>
+            <th scope="col" class="num">Salary</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (employee of employees(); track employee.id) {
+            <tr>
+              <th scope="row">{{ employee.name }}</th>
+              <td>{{ employee.role }}</td>
+              <td class="num">{{ employee.salary | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="3">No employees yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
